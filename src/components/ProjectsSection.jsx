@@ -1,342 +1,563 @@
-import { ArrowRight, CheckCircle2, ExternalLink, Github, Globe, Lock, MapPin, Sparkles, Workflow } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Expand,
+  ExternalLink,
+  Github,
+  Lock,
+  Workflow,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { profile, projects } from "../data/portfolio";
-import { ParallaxTilt } from "./ParallaxTilt";
+import { cn } from "../lib/utils";
 import { SectionReveal } from "./SectionReveal";
-import { SplitTextReveal } from "./SplitTextReveal";
+import { SpotlightCard } from "./SpotlightCard";
 
-export const ProjectsSection = () => {
-  const { t, lang } = useLanguage();
+const filterKeys = ["all", "client", "fullstack", "automation"];
 
-  const getProjectTranslation = (id, defaultValues) => {
-    const keyMap = {
-      "buenos-aires-movil": t.projects.items.bamovil,
-      "dr-luciano-ruggeri": t.projects.items.drluciano,
-      "ai-website-builder": t.projects.items.aiBuilder,
-      "ai-real-estate-chatbot": t.projects.items.chatbot,
-      "ai-agent-tools-platform": t.projects.items.agent,
-      "ecommerce-fullstack": t.projects.items.ecommerce,
-      "api-backend-ecommerce": t.projects.items.backend,
-      "interior-design-portfolio": t.projects.items.interior,
-      "personal-portfolio": t.projects.items.portfolio,
-      "monorepo-ecommerce": t.projects.items.monorepo,
+const categoryToScopeIndex = {
+  client: 0,
+  fullstack: 1,
+  automation: 4,
+};
+
+export const ProjectsSection = ({ onBuildSimilar }) => {
+  const { t } = useLanguage();
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  const getCount = (key) =>
+    key === "all" ? projects.length : projects.filter((p) => p.category === key).length;
+
+  const featuredProjects = projects.filter(
+    (p) => p.featured && (activeFilter === "all" || p.category === activeFilter)
+  );
+
+  const secondaryProjects = projects.filter(
+    (p) => !p.featured && (activeFilter === "all" || p.category === activeFilter)
+  );
+
+  useEffect(() => {
+    if (!selectedProject) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProject(null);
+      }
     };
-    return keyMap[id] || defaultValues;
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProject]);
+
+  const handleRequestSimilar = (project) => {
+    const copy = t.work.items[project.translationKey];
+    const scopeIndex =
+      project.id === "ecommerce-fullstack" || project.id === "monorepo-ecommerce"
+        ? 3
+        : categoryToScopeIndex[project.category] ?? 0;
+
+    setSelectedProject(null);
+    onBuildSimilar?.(scopeIndex, copy.title);
   };
 
-  // Flagship featured project: Buenos Aires Movil
-  const rawFlagship = projects.find((p) => p.id === "buenos-aires-movil") || projects[0];
-  const flagshipProject = { ...rawFlagship, ...getProjectTranslation(rawFlagship.id, rawFlagship) };
-
-  // Standard full-stack web applications
-  const standardProjects = projects
-    .filter((p) => p.id !== "buenos-aires-movil" && p.id !== "ai-real-estate-chatbot" && p.id !== "ai-agent-tools-platform")
-    .map((p) => ({ ...p, ...getProjectTranslation(p.id, p) }));
-
-  // Secondary automation projects
-  const automationProjects = projects
-    .filter((p) => p.type === "automation" || p.id === "ai-agent-tools-platform" || p.id === "ai-real-estate-chatbot")
-    .map((p) => ({ ...p, ...getProjectTranslation(p.id, p) }));
-
   return (
-    <section id="projects" className="relative px-4 py-24">
-      <div className="container mx-auto max-w-6xl">
+    <section id="work" className="scroll-mt-20 border-t border-border/70 bg-secondary/20 py-16 sm:py-24">
+      <div className="page-container">
         <SectionReveal className="flex flex-col justify-between gap-6 text-left md:flex-row md:items-end">
-          <div className="max-w-3xl">
-            <p className="section-eyebrow">{t.projects.eyebrow}</p>
-            <SplitTextReveal
-              text={t.projects.title}
-              className="section-title mt-3"
-              delay={100}
-            />
-            <p className="mt-5 text-muted-foreground">
-              {t.projects.description}
+          <div className="max-w-2xl">
+            <p className="section-eyebrow">{t.work.eyebrow}</p>
+            <h2 className="section-title mt-3">{t.work.title}</h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {t.work.description}
             </p>
           </div>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="secondary-button inline-flex items-center justify-center gap-2">
-            {t.projects.moreGithub}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary w-full shrink-0 sm:w-auto"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+            {t.work.moreGithub}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </SectionReveal>
 
-        {/* Flagship Hero Project: Buenos Aires Movil */}
-        <div className="mt-12">
-          <FlagshipProjectCard project={flagshipProject} lang={lang} />
+        {/* Category Filter Tabs with Live Counts */}
+        <div
+          className="mt-8 flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filter projects by category"
+        >
+          {filterKeys.map((key) => {
+            const isSelected = activeFilter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveFilter(key)}
+                className={cn(
+                  "inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm",
+                  isSelected
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                )}
+              >
+                <span>{t.work.filters[key]}</span>
+                <span
+                  className={cn(
+                    "rounded-md px-1.5 py-0.5 font-mono text-[11px]",
+                    isSelected
+                      ? "bg-primary-foreground/20 text-primary-foreground"
+                      : "bg-secondary text-muted-foreground"
+                  )}
+                >
+                  {getCount(key)}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Web Development & Client Platforms */}
-        <SectionReveal className="mt-20 flex items-end justify-between gap-6 text-left">
-          <div>
-            <p className="section-eyebrow">{t.projects.eyebrowSub}</p>
-            <h3 className="mt-3 text-3xl font-black tracking-tight md:text-4xl">{t.projects.titleSub}</h3>
-          </div>
-        </SectionReveal>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {standardProjects.map((project, index) => (
-            <StandardProjectCard key={project.id} project={project} delay={index * 80} lang={lang} />
-          ))}
-        </div>
-
-        {/* Secondary Section: Automation & Systems */}
-        {automationProjects.length > 0 && (
-          <>
-            <SectionReveal className="mt-20 flex items-end justify-between gap-6 text-left">
-              <div>
-                <p className="section-eyebrow">{lang === "es" ? "Integración y Automatización" : "Integration & Automation"}</p>
-                <h3 className="mt-3 text-2xl font-bold tracking-tight md:text-3xl">
-                  {lang === "es" ? "Sistemas de automatización y flujos de APIs." : "Workflow & API automation systems."}
-                </h3>
-              </div>
-            </SectionReveal>
-
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              {automationProjects.map((project, index) => (
-                <AutomationProjectCard key={project.id} project={project} delay={index * 80} />
+        {/* Animated Content Container */}
+        <div key={activeFilter} className="animate-panel-in">
+          {/* Featured Client Case Studies */}
+          {featuredProjects.length > 0 && (
+            <div className="mt-8 space-y-6">
+              {featuredProjects.map((project, index) => (
+                <FeaturedCaseStudy
+                  key={project.id}
+                  project={project}
+                  copy={t.work.items[project.translationKey]}
+                  liveBadge={t.work.liveBadge}
+                  visitLabel={t.work.visitSite}
+                  detailsLabel={t.work.viewDetails}
+                  onInspect={() => setSelectedProject(project)}
+                  reversed={index % 2 === 1}
+                />
               ))}
             </div>
-          </>
-        )}
+          )}
+
+          {/* Secondary Projects Grid */}
+          {secondaryProjects.length > 0 && (
+            <div className={featuredProjects.length > 0 ? "mt-12" : "mt-8"}>
+              {featuredProjects.length > 0 && (
+                <h3 className="mb-6 text-left font-heading text-lg font-bold text-foreground sm:text-xl">
+                  {t.work.moreWorkTitle}
+                </h3>
+              )}
+
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {secondaryProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    copy={t.work.items[project.translationKey]}
+                    visitLabel={t.work.visitSite}
+                    codeLabel={t.work.viewCode}
+                    detailsLabel={t.work.viewDetails}
+                    onInspect={() => setSelectedProject(project)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Interactive Case Study Quick-View Modal */}
+      {selectedProject && (
+        <ProjectDetailModal
+          project={selectedProject}
+          copy={t.work.items[selectedProject.translationKey]}
+          t={t}
+          onClose={() => setSelectedProject(null)}
+          onBuildSimilar={() => handleRequestSimilar(selectedProject)}
+        />
+      )}
     </section>
   );
 };
 
-const FlagshipProjectCard = ({ project, lang = "en" }) => (
-  <SectionReveal as="article" className="overflow-hidden rounded-[2.5rem] border border-primary/30 bg-card/85 shadow-2xl shadow-primary/10 backdrop-blur">
-    <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
-      {/* Visual / Screenshot Side */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-card via-background to-secondary/40 p-6 lg:p-8 flex flex-col justify-center">
-        <div className="absolute inset-0 grid-overlay opacity-30" />
-        <div className="absolute inset-x-10 top-10 h-40 rounded-full bg-primary/20 blur-3xl" />
-        
-        {/* Browser Mockup Frame */}
-        <div className="relative mx-auto w-full rounded-2xl border border-border bg-background/95 shadow-2xl overflow-hidden">
-          {/* Browser Top Bar */}
-          <div className="flex items-center justify-between border-b border-border bg-card/90 px-4 py-3">
-            <div className="flex gap-2">
-              <span className="h-3 w-3 rounded-full bg-red-500/80" />
-              <span className="h-3 w-3 rounded-full bg-amber-500/80" />
-              <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
-            </div>
-            <div className="flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-1 text-xs font-mono text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              https://buenosairesmovil.com.ar
-            </div>
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold text-primary">LIVE</span>
-          </div>
-
-          {/* Screenshot Image */}
-          <div className="relative aspect-[16/10] overflow-hidden bg-black group">
-            <img
-              src="/projects/BAMovil_Website.jpg"
-              alt="Buenos Aires Móvil Website Preview"
-              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-left">
-              <div>
-                <p className="text-sm font-bold text-white">
-                  {lang === "es" ? "Mapa Interactivo de Cobertura con Leaflet" : "Interactive Leaflet Coverage Map"}
-                </p>
-                <p className="text-xs text-white/70">
-                  {lang === "es" ? "Red Publicitaria Urbana AMBA" : "AMBA Urban Advertising Network"}
-                </p>
+const FeaturedCaseStudy = ({
+  project,
+  copy,
+  liveBadge,
+  visitLabel,
+  detailsLabel,
+  onInspect,
+  reversed = false,
+}) => (
+  <article>
+    <SpotlightCard className="surface-card-interactive overflow-hidden">
+      <div className="grid lg:grid-cols-12">
+        {/* Browser Preview Column */}
+        <div
+          className={cn(
+            "min-w-0 bg-secondary/40 p-4 sm:p-6 lg:col-span-7 lg:flex lg:items-center",
+            reversed && "lg:order-2"
+          )}
+        >
+          <div className="w-full overflow-hidden rounded-xl border border-border bg-background shadow-md">
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-2.5">
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
               </div>
-              <a
-                href={project.demoURL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-lg transition-transform hover:scale-105"
-              >
-                {lang === "es" ? "Visitar Sitio" : "Visit Site"} <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
 
-        {/* Node badges */}
-        <div className="mt-5 grid grid-cols-5 gap-2">
-          {project.visualNodes?.map((node) => (
-            <div key={node} className="flex items-center justify-center gap-1 rounded-xl border border-primary/20 bg-primary/10 py-2 text-center text-xs font-bold text-primary">
-              <MapPin className="h-3 w-3 shrink-0" />
-              <span className="truncate">{node}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Content Side */}
-      <div className="flex flex-col justify-center p-8 text-left lg:p-12">
-        <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] text-primary">
-          <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-          {project.kicker}
-        </div>
-        <h3 className="text-3xl font-black tracking-tight md:text-4xl text-foreground">{project.title}</h3>
-        <p className="mt-5 text-base leading-7 text-muted-foreground md:text-lg">{project.description}</p>
-
-        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
-          {project.highlights?.map((highlight) => (
-            <div key={highlight} className="flex items-center gap-2.5 rounded-xl border border-border bg-background/60 p-2.5 text-sm font-semibold">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{highlight}</span>
-            </div>
-          ))}
-        </div>
-
-        <TagList tags={project.tags} />
-        <ProjectLinks project={project} className="mt-8" />
-      </div>
-    </div>
-  </SectionReveal>
-);
-
-const StandardProjectCard = ({ project, delay = 0, lang = "en" }) => {
-  const isRuggeri = project.id === "dr-luciano-ruggeri";
-
-  if (isRuggeri) {
-    return (
-      <SectionReveal as="article" delay={delay} className="text-left md:col-span-2 xl:col-span-2">
-        <ParallaxTilt className="spotlight-card shimmer-border group overflow-hidden flex flex-col justify-between h-full border border-primary/30" intensity={3}>
-          <div>
-            {/* macOS Browser Mockup Top Bar */}
-            <div className="flex items-center justify-between border-b border-border/70 bg-card/90 px-4 py-3">
-              <div className="flex gap-2">
-                <span className="h-3 w-3 rounded-full bg-red-500/80" />
-                <span className="h-3 w-3 rounded-full bg-amber-500/80" />
-                <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-secondary/70 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                <Lock className="h-3 w-3 shrink-0 text-emerald-500" aria-hidden="true" />
+                <span className="truncate">{project.domain}</span>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 px-4 py-1 text-xs font-mono text-muted-foreground">
-                <Lock className="h-3 w-3 text-emerald-500" />
-                <span>https://www.drlucianoruggeri.com.ar</span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold text-primary">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {lang === "es" ? "CLIENTE EN VIVO" : "CLIENT LIVE"}
-              </div>
+
+              <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-500 sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {liveBadge}
+              </span>
             </div>
 
-            {/* Preview image */}
-            <div className="relative aspect-[16/8.5] overflow-hidden bg-secondary/30">
+            <button
+              type="button"
+              onClick={onInspect}
+              className="group relative block aspect-[16/10] w-full overflow-hidden bg-secondary text-left"
+              aria-label={`${detailsLabel}: ${copy.title}`}
+            >
               <img
                 src={project.image}
-                alt={`${project.title} preview`}
+                alt={`${copy.title} website preview`}
                 loading="lazy"
-                className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-80" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <span className="rounded-full bg-background/85 px-3 py-1 text-xs font-semibold backdrop-blur text-foreground border border-border/60">
-                  📍 Palermo, CABA · Odontología Estética & Láser
-                </span>
-                <a
-                  href={project.demoURL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-md transition-transform hover:scale-105"
-                >
-                  {lang === "es" ? "Visitar Web" : "Visit Website"} <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
+              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/90 px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur-sm transition-transform duration-200 group-hover:scale-105">
+                <Expand className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                {detailsLabel}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Case Study Details Column */}
+        <div
+          className={cn(
+            "flex min-w-0 flex-col justify-between p-5 text-left sm:p-7 lg:col-span-5 lg:p-8",
+            reversed && "lg:order-1"
+          )}
+        >
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                {copy.kicker}
+              </span>
+              <span className="text-xs text-muted-foreground">{project.locationBadge}</span>
             </div>
 
-            <div className="p-6 lg:p-7">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{project.kicker}</p>
-                <span className="text-xs font-mono text-muted-foreground">Dr. Luciano Ruggeri</span>
-              </div>
-              <h3 className="mt-2 text-2xl font-bold text-foreground">{project.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.description}</p>
+            <h3 className="mt-2 font-heading text-2xl font-bold tracking-tight text-foreground">
+              {copy.title}
+            </h3>
+            <p className="mt-0.5 text-sm font-medium text-muted-foreground">{copy.subtitle}</p>
 
-              {/* Highlights pills */}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {project.highlights?.map((hl) => (
-                  <div key={hl} className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/60 p-2 text-xs font-medium">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span className="truncate">{hl}</span>
-                  </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+              {copy.description}
+            </p>
+
+            {copy.outcomes && (
+              <ul className="mt-5 space-y-2">
+                {copy.outcomes.map((outcome) => (
+                  <li
+                    key={outcome}
+                    className="flex items-start gap-2.5 text-xs font-medium text-foreground/90 sm:text-sm"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{outcome}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            )}
 
-              <TagList tags={project.tags} compact />
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-lg border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
           </div>
-          <div className="px-6 pb-6 lg:px-7 lg:pb-7">
-            <ProjectLinks project={project} className="mt-2" />
-          </div>
-        </ParallaxTilt>
-      </SectionReveal>
-    );
-  }
 
-  return (
-    <SectionReveal as="article" delay={delay} className="text-left">
-      <ParallaxTilt className="spotlight-card shimmer-border group overflow-hidden flex flex-col justify-between h-full" intensity={3}>
+          <div className="mt-6 flex flex-col gap-2.5 border-t border-border/80 pt-4 sm:flex-row">
+            <a
+              href={project.demoURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full sm:w-auto"
+            >
+              {visitLabel}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={onInspect}
+              className="btn-secondary w-full sm:w-auto"
+            >
+              {detailsLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </SpotlightCard>
+  </article>
+);
+
+const ProjectCard = ({ project, copy, visitLabel, codeLabel, detailsLabel, onInspect }) => (
+  <article className="h-full">
+    <SpotlightCard className="surface-card-interactive group flex h-full flex-col overflow-hidden text-left">
+      <button
+        type="button"
+        onClick={onInspect}
+        className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border bg-secondary/40 text-left"
+        aria-label={`${detailsLabel}: ${copy.title}`}
+      >
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={`${copy.title} preview`}
+            loading="lazy"
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-architectural-grid p-6 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <Workflow className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+              <span className="rounded-md border border-border bg-card px-2 py-0.5">WhatsApp</span>
+              <span>→</span>
+              <span className="rounded-md border border-border bg-card px-2 py-0.5">Webhook</span>
+              <span>→</span>
+              <span className="rounded-md border border-border bg-card px-2 py-0.5">CRM</span>
+            </div>
+          </div>
+        )}
+        <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-lg border border-border/80 bg-background/90 px-2 py-1 text-[11px] font-semibold text-foreground opacity-90 shadow-xs backdrop-blur-sm transition-opacity group-hover:opacity-100">
+          <Expand className="h-3 w-3 text-primary" aria-hidden="true" />
+          {detailsLabel}
+        </span>
+      </button>
+
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <div className="h-52 overflow-hidden bg-secondary/30 relative">
-            {project.image ? (
-              <img src={project.image} alt={`${project.title} preview`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            ) : (
-              <div className="grid h-full place-items-center grid-overlay text-primary font-bold">{project.title}</div>
-            )}
-          </div>
-          <div className="p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{project.kicker}</p>
-            <h3 className="mt-2 text-xl font-bold">{project.title}</h3>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.description}</p>
-            <TagList tags={project.tags} compact />
-          </div>
-        </div>
-        <div className="px-6 pb-6">
-          <ProjectLinks project={project} className="mt-2" />
-        </div>
-      </ParallaxTilt>
-    </SectionReveal>
-  );
-};
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            {copy.kicker}
+          </p>
+          <button
+            type="button"
+            onClick={onInspect}
+            className="mt-1.5 block text-left font-heading text-lg font-bold text-foreground transition-colors hover:text-primary"
+          >
+            {copy.title}
+          </button>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
 
-const AutomationProjectCard = ({ project, delay = 0 }) => (
-  <SectionReveal as="article" delay={delay} className="text-left">
-    <ParallaxTilt className="spotlight-card p-6 flex flex-col justify-between h-full" intensity={3}>
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
-            {project.kicker}
-          </span>
-          <Workflow className="h-5 w-5 text-primary" />
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md border border-border bg-secondary/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
-        <h3 className="text-xl font-bold">{project.title}</h3>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.description}</p>
-        <TagList tags={project.tags} compact />
+
+        <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border/80 pt-4">
+          {project.demoURL && (
+            <a
+              href={project.demoURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary sm:text-sm"
+            >
+              {visitLabel}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+          {project.githubURL && (
+            <a
+              href={project.githubURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+            >
+              <Github className="h-3.5 w-3.5" aria-hidden="true" />
+              {codeLabel}
+            </a>
+          )}
+        </div>
       </div>
-      <div className="mt-6">
-        <ProjectLinks project={project} />
-      </div>
-    </ParallaxTilt>
-  </SectionReveal>
+    </SpotlightCard>
+  </article>
 );
 
-const TagList = ({ tags, compact = false }) => (
-  <div className={`flex flex-wrap gap-2 ${compact ? "mt-4" : "mt-6"}`}>
-    {tags.map((tag) => (
-      <span key={tag} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary ring-1 ring-primary/20">
-        {tag}
-      </span>
-    ))}
-  </div>
-);
+const ProjectDetailModal = ({ project, copy, t, onClose, onBuildSimilar }) => (
+  <div
+    className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-modal-title"
+  >
+    <div
+      className="absolute inset-0 bg-background/80 backdrop-blur-md"
+      onClick={onClose}
+      aria-hidden="true"
+    />
 
-const ProjectLinks = ({ project, className = "" }) => (
-  <div className={`flex flex-wrap gap-3 ${className}`}>
-    {project.demoURL && (
-      <a href={project.demoURL} target="_blank" rel="noopener noreferrer" className="project-link">
-        Live Website <ExternalLink className="h-4 w-4" aria-hidden="true" />
-      </a>
-    )}
-    {project.githubURL && (
-      <a href={project.githubURL} target="_blank" rel="noopener noreferrer" className="project-link">
-        Code Repository <Github className="h-4 w-4" aria-hidden="true" />
-      </a>
-    )}
+    <div className="animate-panel-in relative z-10 flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl">
+      {/* Modal Header */}
+      <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+        <div className="min-w-0 text-left">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            {copy.kicker}
+          </p>
+          <h3
+            id="project-modal-title"
+            className="truncate font-heading text-lg font-bold text-foreground sm:text-xl"
+          >
+            {copy.title}
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-primary/40"
+          aria-label="Close project preview"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Scrollable Modal Body */}
+      <div className="overflow-y-auto p-5 text-left sm:p-6">
+        {project.image ? (
+          <div className="overflow-hidden rounded-xl border border-border bg-secondary/40">
+            <img
+              src={project.image}
+              alt={`${copy.title} full preview`}
+              className="aspect-[16/9] w-full object-cover object-top"
+            />
+          </div>
+        ) : (
+          <div className="flex aspect-[16/8] w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-architectural-grid p-6 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <Workflow className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="rounded-lg border border-border bg-card px-2.5 py-1">WhatsApp Lead</span>
+              <span>→</span>
+              <span className="rounded-lg border border-border bg-card px-2.5 py-1">Make.com Webhook</span>
+              <span>→</span>
+              <span className="rounded-lg border border-border bg-card px-2.5 py-1">AI Qualification</span>
+              <span>→</span>
+              <span className="rounded-lg border border-border bg-card px-2.5 py-1">CRM Routing</span>
+            </div>
+          </div>
+        )}
+
+        {copy.subtitle && (
+          <p className="mt-5 text-sm font-semibold text-foreground">{copy.subtitle}</p>
+        )}
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          {copy.description}
+        </p>
+
+        {copy.outcomes && (
+          <div className="mt-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t.work.modalOutcomesLabel}
+            </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {copy.outcomes.map((outcome) => (
+                <li
+                  key={outcome}
+                  className="flex items-start gap-2.5 rounded-xl border border-border bg-background/70 p-3 text-xs font-medium text-foreground sm:text-sm"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{outcome}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-6">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t.work.modalStackLabel}
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-lg border border-border bg-secondary/60 px-3 py-1 text-xs font-medium text-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Footer Actions */}
+      <div className="flex flex-col gap-2.5 border-t border-border bg-secondary/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {project.demoURL && (
+            <a
+              href={project.demoURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full sm:w-auto"
+            >
+              {t.work.visitSite}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+          {project.githubURL && (
+            <a
+              href={project.githubURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary w-full sm:w-auto"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              {t.work.viewCode}
+            </a>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onBuildSimilar}
+          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 sm:text-sm"
+        >
+          {t.work.buildSimilar}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   </div>
 );

@@ -10,7 +10,7 @@ export const SectionReveal = ({ as = "div", className, children, delay = 0 }) =>
     if (!element) return undefined;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
+    if (reducedMotion || typeof IntersectionObserver === "undefined") {
       setIsVisible(true);
       return undefined;
     }
@@ -22,10 +22,11 @@ export const SectionReveal = ({ as = "div", className, children, delay = 0 }) =>
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.18, rootMargin: "0px 0px -80px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -24px 0px" }
     );
 
     observer.observe(element);
+
     return () => observer.disconnect();
   }, []);
 
@@ -34,7 +35,7 @@ export const SectionReveal = ({ as = "div", className, children, delay = 0 }) =>
     {
       ref,
       className: cn("reveal-up", isVisible && "is-visible", className),
-      style: { transitionDelay: `${delay}ms` },
+      style: delay ? { transitionDelay: `${delay}ms` } : undefined,
     },
     children
   );

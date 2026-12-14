@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
   --color-border: hsl(var(--border));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -10,653 +12,230 @@
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-input: hsl(var(--input));
   --color-card: hsl(var(--card));
-  --animate-pulse-subtle: pulse-subtle 4s ease-in-out infinite;
-  --animate-fade-in: fade-in 0.7s ease-out forwards;
-  --animate-fade-in-delay-1: fade-in 0.7s ease-out 0.2s forwards;
-  --animate-fade-in-delay-2: fade-in 0.7s ease-out 0.4s forwards;
-  --animate-fade-in-delay-3: fade-in 0.7s ease-out 0.6s forwards;
-  --animate-fade-in-delay-4: fade-in 0.7s ease-out 0.8s forwards;
-  --animate-meteor: meteor 5s linear infinite;
-  --animate-shimmer: shimmer 2.5s linear infinite;
-  --animate-aurora: aurora 8s ease-in-out infinite;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-breathe: breathe 4s ease-in-out infinite;
 }
 
-/* ─── Keyframes ───────────────────────────────── */
-
-@keyframes pulse-subtle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes meteor {
-  0% { transform: rotate(215deg) translateX(0); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: rotate(215deg) translateX(-500px); opacity: 0; }
-}
-
-@keyframes role-cycle {
-  0%, 20% { transform: translateY(0); }
-  25%, 45% { transform: translateY(-25%); }
-  50%, 70% { transform: translateY(-50%); }
-  75%, 95% { transform: translateY(-75%); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes node-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes aurora {
-  0%, 100% {
-    background-position: 0% 50%;
-    opacity: 0.6;
-  }
-  50% {
-    background-position: 100% 50%;
-    opacity: 1;
-  }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  33% { transform: translateY(-10px) rotate(1deg); }
-  66% { transform: translateY(5px) rotate(-1deg); }
-}
-
-@keyframes breathe {
-  0%, 100% { box-shadow: 0 0 20px 2px hsl(var(--primary) / 0.15); }
-  50% { box-shadow: 0 0 40px 8px hsl(var(--primary) / 0.35); }
-}
-
-@keyframes typewriter-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-@keyframes orbit {
-  from { transform: rotate(0deg) translateX(var(--orbit-radius)) rotate(0deg); }
-  to { transform: rotate(360deg) translateX(var(--orbit-radius)) rotate(-360deg); }
-}
-
-@keyframes tilt-shine {
-  0% { background-position: -100% -100%; }
-  100% { background-position: 200% 200%; }
-}
-
-@keyframes split-reveal {
-  from { opacity: 0; transform: translateY(30px) rotateX(40deg); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0) rotateX(0deg); filter: blur(0); }
-}
-
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes nebula-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
-  25% { transform: translate(30px, -20px) scale(1.1); opacity: 0.5; }
-  50% { transform: translate(-20px, 15px) scale(0.95); opacity: 0.35; }
-  75% { transform: translate(15px, 25px) scale(1.05); opacity: 0.45; }
-}
-
-@keyframes draw-line {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-@keyframes slide-down {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 8px 0 hsl(var(--primary) / 0.3); }
-  50% { box-shadow: 0 0 20px 4px hsl(var(--primary) / 0.5); }
-}
-
-@keyframes ken-burns {
-  0% { transform: scale(1) translate(0, 0); }
-  100% { transform: scale(1.08) translate(-2%, -1%); }
-}
-
-@keyframes confetti-burst {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-60px) scale(0); opacity: 0; }
-}
-
-/* ─── Base ────────────────────────────────────── */
+/* ─── Base Theme Tokens ─────────────────────────────────── */
 
 @layer base {
   :root {
     color-scheme: light;
-    --background: 40 30% 97%;
-    --foreground: 30 25% 9%;
-    --border: 35 20% 87%;
-    --primary: 38 85% 42%;
+    --background: 210 20% 98%;
+    --foreground: 224 28% 10%;
+    --card: 0 0% 100%;
+    --secondary: 220 16% 94%;
+    --secondary-foreground: 224 24% 14%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 10% 42%;
+    --border: 220 14% 88%;
+    --input: 220 14% 84%;
+    --primary: 35 88% 40%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 38 35% 93%;
-    --secondary-foreground: 30 25% 13%;
-    --muted-foreground: 30 10% 42%;
-    --input: 35 20% 84%;
-    --card: 40 20% 99%;
-    --glow-color: 38 85% 42%;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 30 20% 5%;
-    --foreground: 38 30% 94%;
-    --border: 30 18% 17%;
-    --primary: 43 96% 56%;
-    --primary-foreground: 30 30% 6%;
-    --secondary: 30 20% 10%;
-    --secondary-foreground: 38 30% 94%;
-    --muted-foreground: 35 12% 65%;
-    --input: 30 18% 20%;
-    --card: 30 22% 8%;
-    --glow-color: 43 96% 56%;
+    --background: 224 24% 6%;
+    --foreground: 210 20% 96%;
+    --card: 224 20% 9%;
+    --secondary: 223 18% 13%;
+    --secondary-foreground: 210 20% 96%;
+    --muted: 223 16% 14%;
+    --muted-foreground: 218 12% 64%;
+    --border: 222 16% 17%;
+    --input: 222 16% 20%;
+    --primary: 38 92% 55%;
+    --primary-foreground: 224 30% 7%;
   }
 
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
 
-  html { @apply scroll-smooth; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
 
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
-    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-    background-image:
-      radial-gradient(circle at 18% 8%, hsl(var(--primary) / 0.18), transparent 26rem),
-      radial-gradient(circle at 82% 18%, rgb(234 179 8 / 0.08), transparent 28rem),
-      radial-gradient(circle at 70% 88%, rgb(245 158 11 / 0.06), transparent 30rem);
+    @apply bg-background text-foreground antialiased transition-colors duration-200;
+    font-family: var(--font-sans);
+    overflow-x: clip;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  a, button, input, textarea {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
 }
 
-/* ─── Container ───────────────────────────────── */
+/* ─── Layout & Container ────────────────────────────────── */
 
-@utility container {
-  margin-inline: auto;
-  padding-inline: 1.25rem;
-  @media (width >= 640px) { max-width: 640px; }
-  @media (width >= 768px) { max-width: 768px; }
-  @media (width >= 1024px) { max-width: 1024px; }
-  @media (width >= 1280px) { max-width: 1280px; }
-  @media (width >= 1400px) { max-width: 1400px; }
+@utility page-container {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 
-/* ─── Typography Utilities ────────────────────── */
+/* ─── Typography Utilities ──────────────────────────────── */
 
-@utility section-eyebrow { @apply text-sm font-black uppercase tracking-[0.3em] text-primary; }
-@utility section-title { @apply text-4xl font-black tracking-tight md:text-5xl; font-family: "Sora", "Inter", sans-serif; }
-
-@utility font-heading { font-family: "Sora", "Inter", sans-serif; }
-
-@utility text-glow {
-  @apply relative;
-  text-shadow: 0 0 18px hsl(var(--primary) / 0.55);
+@utility font-heading {
+  font-family: var(--font-heading);
 }
 
-@utility text-gradient {
+@utility section-eyebrow {
+  @apply inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary;
+}
+
+@utility section-title {
+  @apply text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl;
+  font-family: var(--font-heading);
+}
+
+@utility text-accent-gradient {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(32 90% 55%), hsl(var(--foreground)));
+  background-image: linear-gradient(120deg, hsl(var(--primary)), hsl(42 96% 68%));
 }
 
-/* ─── Card Utilities ──────────────────────────── */
+/* ─── Surface & Card Utilities ──────────────────────────── */
 
-@utility glass-card {
-  @apply rounded-[2rem] border border-border bg-card/75 shadow-xl backdrop-blur-xl;
+@utility surface-card {
+  @apply rounded-2xl border border-border bg-card shadow-xs transition-colors duration-200;
 }
 
-@utility spotlight-card {
-  @apply relative overflow-hidden rounded-3xl border border-border bg-card/75 shadow-sm backdrop-blur transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/8;
+@utility surface-card-interactive {
+  @apply rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5;
 }
 
-@utility glow-card {
-  @apply relative overflow-hidden rounded-3xl border border-border bg-card/75 shadow-lg backdrop-blur;
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+/* ─── Buttons ───────────────────────────────────────────── */
+
+@utility btn-primary {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all duration-200 hover:brightness-110 active:scale-[0.99];
 }
 
-@utility gradient-border {
-  @apply relative rounded-md;
-  background: linear-gradient(to right, hsl(var(--card)), hsl(var(--card))) padding-box,
-    linear-gradient(135deg, hsl(var(--primary) / 0.7), hsl(32 88% 52% / 0.45), hsl(var(--border))) border-box;
-  border: 1px solid transparent;
+@utility btn-secondary {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary/60 active:scale-[0.99];
 }
 
-/* ─── Button Utilities ────────────────────────── */
-
-@utility cosmic-button {
-  @apply inline-flex items-center rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-200 hover:shadow-primary/40 active:translate-y-0;
+@utility btn-ghost-icon {
+  @apply inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card/80 text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:text-foreground;
 }
 
-@utility secondary-button {
-  @apply rounded-full border border-border bg-card/75 px-6 py-3 font-bold text-foreground shadow-sm backdrop-blur transition-all duration-200 hover:border-primary/40 hover:text-primary;
-}
-
-/* ─── Chip / Badge Utilities ──────────────────── */
-
-@utility social-chip {
-  @apply inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary;
-}
-
-@utility social-icon {
-  @apply grid h-11 w-11 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:text-primary;
-}
-
-@utility project-link {
-  @apply inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-4 py-2 text-sm font-bold transition-colors duration-200 hover:border-primary/40 hover:text-primary;
-}
-
-@utility skill-badge {
-  @apply rounded-full border border-border bg-background/70 px-4 py-2 text-sm font-medium text-foreground/85 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/10 hover:text-primary;
-}
+/* ─── Form Controls ─────────────────────────────────────── */
 
 @utility form-input {
-  @apply w-full rounded-2xl border border-input bg-background/80 px-4 py-3 text-foreground shadow-sm transition-all placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-hidden;
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  @apply w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-hidden;
 }
 
-@utility footer-link {
-  @apply grid h-10 w-10 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:text-primary;
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: hsl(var(--foreground));
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset;
+  box-shadow: 0 0 0 1000px hsl(var(--background)) inset;
+  caret-color: hsl(var(--foreground));
+  transition: background-color 5000s ease-in-out 0s;
 }
 
-/* ─── Background Elements ─────────────────────── */
+/* ─── Subtle Architectural Background Grid ──────────────── */
 
-@utility star {
-  @apply absolute rounded-full bg-white;
-  box-shadow: 0 0 10px 2px rgb(255 255 255 / 0.35);
-}
-
-@utility meteor {
-  @apply absolute rounded-full bg-linear-to-r from-white via-white to-transparent;
-  box-shadow: 0 0 10px 5px rgb(255 255 255 / 0.25);
-}
-
-/* ─── Grid Overlay ────────────────────────────── */
-
-.grid-overlay {
+.bg-architectural-grid {
   background-image:
-    linear-gradient(hsl(var(--border) / 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--border) / 0.55) 1px, transparent 1px);
-  background-size: 34px 34px;
-  mask-image: radial-gradient(circle at center, black, transparent 78%);
+    linear-gradient(to right, hsl(var(--border) / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.45) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* ─── Section Reveal (Apple Cinematic) ────────── */
+/* ─── Lightweight Scroll Reveal (Mobile-Safe) ───────────── */
 
 .reveal-up {
   opacity: 0;
-  transform: translateY(32px) scale(0.985);
-  filter: blur(8px);
-  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+  transform: translateY(16px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-up.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0px);
+  transform: translateY(0);
 }
 
-/* ─── Role Rotator ────────────────────────────── */
+/* ─── Subtle Desktop Hover Spotlight & Panel Motion ─────── */
 
-.role-rotator {
-  @apply relative inline-block h-[1.4em] overflow-hidden rounded-full border border-primary/20 bg-primary/10 px-4 text-primary;
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.role-track {
-  display: flex;
-  flex-direction: column;
-  animation: role-cycle 6s infinite;
+.animate-panel-in {
+  animation: panel-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.role-track > span {
-  height: 1.4em;
-  line-height: 1.4em;
-}
-
-/* ─── Marquee ─────────────────────────────────── */
-
-.marquee-track {
-  display: inline-flex;
-  min-width: 200%;
-  animation: marquee 28s linear infinite;
-  white-space: nowrap;
-}
-
-/* ─── Workflow Node ───────────────────────────── */
-
-.workflow-node {
-  @apply flex flex-col items-center gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-3 py-4 text-center text-xs font-bold text-primary;
-  animation: node-float 3.4s ease-in-out infinite;
-}
-
-/* ─── Shimmer Border Effect ───────────────────── */
-
-.shimmer-border {
+.spotlight-surface {
   position: relative;
-}
-
-.shimmer-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    hsl(var(--primary) / 0.5) 25%,
-    hsl(var(--primary) / 0.8) 50%,
-    hsl(var(--primary) / 0.5) 75%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2.5s linear infinite;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.shimmer-border:hover::before {
-  opacity: 1;
-}
-
-/* ─── Aurora Background ───────────────────────── */
-
-.aurora-bg {
-  background: linear-gradient(
-    -45deg,
-    hsl(var(--primary) / 0.15),
-    hsl(40 80% 50% / 0.1),
-    hsl(30 70% 50% / 0.08),
-    hsl(var(--primary) / 0.15)
-  );
-  background-size: 400% 400%;
-  animation: aurora 8s ease-in-out infinite;
-}
-
-/* ─── Glow Cursor Styles ──────────────────────── */
-
-.glow-cursor-gradient {
-  position: fixed;
-  pointer-events: none;
-  z-index: 1;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    hsl(var(--primary) / 0.08) 0%,
-    hsl(var(--primary) / 0.03) 30%,
-    transparent 70%
-  );
-  transform: translate(-50%, -50%);
-  transition: opacity 0.3s ease;
-  will-change: left, top;
-}
-
-/* ─── Typewriter Cursor ───────────────────────── */
-
-.typewriter-cursor {
-  display: inline-block;
-  width: 3px;
-  height: 1em;
-  background: hsl(var(--primary));
-  margin-left: 2px;
-  animation: typewriter-blink 1s step-end infinite;
-  vertical-align: text-bottom;
-}
-
-/* ─── Split Text Reveal ───────────────────────── */
-
-.split-char {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(30px) rotateX(40deg);
-  filter: blur(4px);
-  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.split-char.is-revealed {
-  opacity: 1;
-  transform: translateY(0) rotateX(0deg);
-  filter: blur(0);
-}
-
-/* ─── Orbiting Skills ─────────────────────────── */
-
-.orbit-container {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  aspect-ratio: 1;
-  margin: 0 auto;
-}
-
-.orbit-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed hsl(var(--border));
-}
-
-.orbit-item {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: -20px 0 0 -20px;
-  animation: orbit var(--orbit-duration, 20s) linear infinite;
-  --orbit-radius: var(--orbit-r, 180px);
-}
-
-.orbit-item-inner {
-  @apply rounded-full border border-primary/25 bg-card/90 px-4 py-2 text-sm font-bold text-primary shadow-lg backdrop-blur;
-  white-space: nowrap;
-  animation: orbit var(--orbit-duration, 20s) linear infinite reverse;
-}
-
-/* ─── Apple Spotlight Tilt Card ───────────────── */
-
-.tilt-card {
-  transform-style: preserve-3d;
-  position: relative;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.tilt-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: radial-gradient(
-    380px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
-    hsl(var(--primary) / 0.5),
-    transparent 65%
-  );
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  z-index: 1;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  padding: 1px;
-}
-
-.tilt-card:hover::before {
-  opacity: 1;
-}
-
-.tilt-card .tilt-shine {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    450px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
-    hsl(var(--primary) / 0.1),
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.tilt-card:hover .tilt-shine {
-  opacity: 1;
-}
-
-/* ─── Breathing Glow ──────────────────────────── */
-
-.breathe-glow {
-  animation: breathe 4s ease-in-out infinite;
-}
-
-/* ─── Gradient Animated Divider ───────────────── */
-
-.gradient-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.6), hsl(40 80% 55% / 0.4), transparent);
-  background-size: 200% 100%;
-  animation: gradient-shift 4s ease-in-out infinite;
-}
-
-/* ─── Ken Burns for Project Images ────────────── */
-
-.ken-burns-img {
-  animation: ken-burns 20s ease-in-out infinite alternate;
-}
-
-/* ─── Nebula Cloud ────────────────────────────── */
-
-.nebula {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  animation: nebula-drift 25s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* ─── Nav Entry Animation ─────────────────────── */
-
-.nav-slide-down {
-  animation: slide-down 0.6s ease-out;
-}
-
-/* ─── Active Nav Indicator ────────────────────── */
-
-.nav-indicator {
-  position: absolute;
-  bottom: -2px;
-  height: 3px;
-  border-radius: 999px;
-  background: hsl(var(--primary));
-  box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* ─── Glow Pulse for Social Icons ─────────────── */
-
-.glow-icon:hover {
-  animation: glow-pulse 1.5s ease-in-out infinite;
-}
-
-/* ─── Focus Glow for Inputs ───────────────────── */
-
-.form-input-glow:focus {
-  box-shadow:
-    0 0 0 3px hsl(var(--primary) / 0.15),
-    0 0 20px hsl(var(--primary) / 0.1);
-}
-
-/* ─── Confetti Particles ──────────────────────── */
-
-.confetti-particle {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  animation: confetti-burst 0.8s ease-out forwards;
-}
-
-/* ─── SaaS Visual Styles ──────────────────────── */
-
-.saas-mockup {
-  @apply rounded-[1.5rem] border border-border bg-background/80 shadow-2xl backdrop-blur;
   overflow: hidden;
 }
 
-.saas-progress-bar {
-  height: 4px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, hsl(var(--primary)), hsl(40 90% 65%));
-  animation: shimmer 2s linear infinite;
-  background-size: 200% 100%;
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      hsl(var(--primary) / 0.11),
+      transparent 65%
+    );
+    z-index: 0;
+  }
+
+  .spotlight-surface:hover::before {
+    opacity: 1;
+  }
 }
 
-/* ─── Pipeline Connector ──────────────────────── */
-
-.pipeline-connector {
+.spotlight-surface > * {
   position: relative;
+  z-index: 1;
 }
 
-.pipeline-connector::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -12px;
-  width: 12px;
-  height: 2px;
-  background: linear-gradient(90deg, hsl(var(--primary) / 0.4), transparent);
-}
-
-.pipeline-connector:last-child::after {
-  display: none;
-}
-
-/* ─── Root ────────────────────────────────────── */
+/* ─── Root ──────────────────────────────────────────────── */
 
 #root {
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 0;
-  text-align: center;
+  width: 100%;
+  min-height: 100vh;
 }
 
-/* ─── Reduced Motion ──────────────────────────── */
+/* ─── Reduced Motion ────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -666,15 +245,5 @@
   .reveal-up {
     opacity: 1;
     transform: none;
-  }
-
-  .split-char {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .orbit-item, .orbit-item-inner {
-    animation: none;
   }
 }

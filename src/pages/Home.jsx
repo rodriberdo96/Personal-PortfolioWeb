@@ -1,31 +1,52 @@
+import { useCallback, useState } from "react";
 import { AboutSection } from "../components/AboutSection";
-import { AppleFloatingDock } from "../components/AppleFloatingDock";
 import { ContactSection } from "../components/ContactSection";
 import { Footer } from "../components/Footer";
-import { GlowCursor } from "../components/GlowCursor";
 import { HeroSection } from "../components/HeroSection";
 import { NavBar } from "../components/Navbar";
 import { ProjectsSection } from "../components/ProjectsSection";
 import { SkillsSection } from "../components/SkillsSection";
-import { StarBackground } from "../components/StarBackground";
 
 export const Home = () => {
+  const [inquirySelection, setInquirySelection] = useState({
+    scopeIndex: 0,
+    contextNote: "",
+    pulseKey: 0,
+  });
+
+  const handleSelectInquiry = useCallback((scopeIndex, contextNote = "") => {
+    setInquirySelection((prev) => ({
+      scopeIndex,
+      contextNote,
+      pulseKey: prev.pulseKey + 1,
+    }));
+
+    const contactEl = document.getElementById("contact");
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background text-foreground selection:bg-primary/30 selection:text-foreground">
-      <StarBackground />
-      <GlowCursor />
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
       <NavBar />
 
       <main>
         <HeroSection />
-        <AboutSection />
+        <AboutSection onSelectService={handleSelectInquiry} />
+        <ProjectsSection onBuildSimilar={handleSelectInquiry} />
         <SkillsSection />
-        <ProjectsSection />
-        <ContactSection />
+        <ContactSection
+          selectedScopeIndex={inquirySelection.scopeIndex}
+          contextNote={inquirySelection.contextNote}
+          pulseKey={inquirySelection.pulseKey}
+          onChangeScope={(scopeIndex) =>
+            setInquirySelection((prev) => ({ ...prev, scopeIndex, contextNote: "" }))
+          }
+        />
       </main>
 
       <Footer />
-      <AppleFloatingDock />
     </div>
   );
 };
