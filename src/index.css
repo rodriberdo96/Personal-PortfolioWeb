@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -112,11 +113,11 @@
 /* ─── Surface & Card Utilities ──────────────────────────── */
 
 @utility surface-card {
-  @apply rounded-2xl border border-border bg-card shadow-xs transition-colors duration-200;
+  @apply rounded-2xl border border-border bg-card/88 shadow-xs backdrop-blur-xs transition-colors duration-200;
 }
 
 @utility surface-card-interactive {
-  @apply rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5;
+  @apply rounded-2xl border border-border bg-card/88 shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5;
 }
 
 /* ─── Buttons ───────────────────────────────────────────── */
@@ -221,6 +222,176 @@ textarea:-webkit-autofill:focus {
 .spotlight-surface > * {
   position: relative;
   z-index: 1;
+}
+
+/* ─── Ambient Night Sky & Daylight Atmosphere ───────────── */
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes shooting-star-glide {
+  0% {
+    transform: rotate(-35deg) translateX(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  18% {
+    transform: rotate(-35deg) translateX(-460px);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-35deg) translateX(-460px);
+    opacity: 0;
+  }
+}
+
+@keyframes sun-breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes cloud-drift-slow {
+  0% {
+    transform: translateX(-8%);
+  }
+  50% {
+    transform: translateX(8%);
+  }
+  100% {
+    transform: translateX(-8%);
+  }
+}
+
+@keyframes mote-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(12px, -22px) scale(1.25);
+    opacity: 0.65;
+  }
+}
+
+.sky-star {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.35);
+  animation-name: star-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.sky-star-warm {
+  background-color: hsl(42 96% 74%);
+  box-shadow: 0 0 8px 1px hsl(38 92% 55% / 0.5);
+}
+
+.shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 9999px;
+  opacity: 0;
+  background: linear-gradient(90deg, #ffffff 0%, rgb(255 255 255 / 0.65) 28%, transparent 100%);
+  transform-origin: left center;
+  animation-name: shooting-star-glide;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-iteration-count: infinite;
+}
+
+.shooting-star::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transform: translateY(-50%);
+  box-shadow: 0 0 10px 2px rgb(255 255 255 / 0.85);
+}
+
+.shooting-star-warm {
+  background: linear-gradient(
+    90deg,
+    hsl(44 100% 82%) 0%,
+    hsl(38 92% 58% / 0.65) 32%,
+    transparent 100%
+  );
+}
+
+.shooting-star-warm::before {
+  background: hsl(45 100% 88%);
+  box-shadow: 0 0 12px 2px hsl(38 95% 60% / 0.9);
+}
+
+.sun-halo {
+  animation: sun-breathe 14s ease-in-out infinite;
+}
+
+.cloud-wisp {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(55px);
+  animation: cloud-drift-slow 28s ease-in-out infinite;
+}
+
+.cloud-wisp-1 {
+  top: 10%;
+  left: -6%;
+  width: 340px;
+  height: 120px;
+  background: hsl(204 88% 82% / 0.35);
+}
+
+.cloud-wisp-2 {
+  top: 32%;
+  right: -8%;
+  width: 380px;
+  height: 140px;
+  background: hsl(38 95% 80% / 0.32);
+  animation-duration: 34s;
+  animation-delay: -10s;
+}
+
+.cloud-wisp-3 {
+  bottom: 14%;
+  left: 22%;
+  width: 420px;
+  height: 130px;
+  background: hsl(200 75% 86% / 0.28);
+  animation-duration: 38s;
+  animation-delay: -18s;
+}
+
+.sun-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, hsl(38 92% 55% / 0.55) 0%, transparent 72%);
+  animation-name: mote-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 /* ─── Root ──────────────────────────────────────────────── */

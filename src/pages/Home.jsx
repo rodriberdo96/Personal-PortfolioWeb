@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { AboutSection } from "../components/AboutSection";
+import { AmbientBackground } from "../components/AmbientBackground";
 import { ContactSection } from "../components/ContactSection";
 import { Footer } from "../components/Footer";
 import { HeroSection } from "../components/HeroSection";
@@ -28,10 +29,11 @@ export const Home = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
+      <AmbientBackground />
       <NavBar />
 
-      <main>
+      <main className="relative z-10">
         <HeroSection />
         <AboutSection onSelectService={handleSelectInquiry} />
         <ProjectsSection onBuildSimilar={handleSelectInquiry} />
@@ -46,7 +48,9 @@ export const Home = () => {
         />
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 };
